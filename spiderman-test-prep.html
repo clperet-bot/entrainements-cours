@@ -271,7 +271,7 @@
       <select data-answer="First of all"><option value="">--</option><option value="Overall">Overall</option><option value="However">However</option><option value="First of all">First of all</option></select>,
       the action scenes are amazing and the main actor is very convincing.
       <br><br>
-      <input type="text" class="fill-input written-check" data-written-answer="however" placeholder="Traduis: Cependant">,
+      <input type="text" class="fill-input written-check" data-written-answer="however" placeholder="Cependant = ? (en anglais)">,
       the middle part of the movie feels a little too long.
       <br><br>
       In my opinion, this is one of the best movies of the year.
@@ -307,7 +307,12 @@
 
 <script>
   function normalizeWritten(s){
-    return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.!?]+$/,'').trim();
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[’‘`´]/g,"'")            // apostrophes courbes des claviers de téléphone
+      .replace(/\.{2,}|…/g,' ')          // « ... » ou « … »
+      .replace(/[.,;:!?]/g,' ')          // ponctuation (virgule comprise)
+      .replace(/\s*'\s*/g,"'")          // espaces autour de l'apostrophe
+      .replace(/\s+/g,' ').trim();
   }
   async function gradeWrittenAnswer(promptText, studentAnswer, acceptableAnswers) {
     const gradingPrompt = `Tu es un professeur d'anglais qui corrige la réponse d'un élève.
@@ -329,23 +334,29 @@ Consigne de correction : sois généreux.e. Accepte toute reformulation qui a le
   }
   async function checkOneWritten(studentAnswer, acceptable, promptText){
     if(!studentAnswer) return false;
+    // 1) vérification directe : une bonne réponse n'est jamais comptée fausse
+    const normalized = normalizeWritten(studentAnswer);
+    if (acceptable.some(a => normalizeWritten(a) === normalized)) return true;
+    // 2) sinon, l'IA peut accepter une reformulation ; si elle est indisponible, c'est faux
     try { return await gradeWrittenAnswer(promptText, studentAnswer, acceptable); }
-    catch(e){
-      const normalized = normalizeWritten(studentAnswer);
-      return acceptable.some(a => normalizeWritten(a) === normalized);
-    }
+    catch(e){ return false; }
   }
   async function checkGroupWithWritten(containerId) {
-    const selects = document.querySelectorAll('#' + containerId + ' select');
+    const box = document.getElementById(containerId);
+    const questionText = (box.querySelector('.qtext') || {textContent: containerId}).textContent.trim();
+    const mark = function(el, ok) { el.style.outline = ok ? '2px solid #3a6b3a' : '2px solid #c0504d'; };
     let allCorrect = true;
-    selects.forEach(function(s) {
-      if (s.value !== s.getAttribute('data-answer')) allCorrect = false;
+    box.querySelectorAll('select').forEach(function(s) {
+      const ok = s.value === s.getAttribute('data-answer');
+      mark(s, ok);
+      if (!ok) allCorrect = false;
     });
-    const writtenInputs = document.querySelectorAll('#' + containerId + ' .written-check');
-    const results = await Promise.all(Array.from(writtenInputs).map(function(inp){
+    const writtenInputs = Array.from(box.querySelectorAll('.written-check'));
+    const results = await Promise.all(writtenInputs.map(function(inp){
       const acceptable = inp.getAttribute('data-written-answer').split(',');
-      return checkOneWritten(inp.value.trim(), acceptable, containerId);
+      return checkOneWritten(inp.value.trim(), acceptable, questionText);
     }));
+    results.forEach(function(r, i) { mark(writtenInputs[i], r); });
     if (results.some(r => !r)) allCorrect = false;
     return allCorrect;
   }
