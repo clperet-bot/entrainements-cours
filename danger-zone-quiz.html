@@ -600,8 +600,13 @@ function handleAnswer(e){
 }
 
 function normalizeWritten(s){
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.!?]+$/,'').trim();
-}
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[’‘`´]/g,"'")            // apostrophes courbes des claviers de téléphone
+      .replace(/\.{2,}|…/g,' ')          // « ... » ou « … »
+      .replace(/[.,;:!?]/g,' ')          // ponctuation (virgule comprise)
+      .replace(/\s*'\s*/g,"'")          // espaces autour de l'apostrophe
+      .replace(/\s+/g,' ').trim();
+  }
 
 async function gradeWrittenAnswer(q, studentAnswer){
   const gradingPrompt = `Tu es un professeur d'anglais bienveillant pour des élèves de 2nde en filière professionnelle (niveau A1-A2). Voici une question de quiz et la réponse tapée par l'élève.
@@ -650,7 +655,9 @@ async function handleWrittenAnswer(qi){
 
   let result;
   try {
-    result = await gradeWrittenAnswer(q, studentAnswer);
+    const _n = normalizeWritten(studentAnswer);
+    if (q.acceptableAnswers.some(a => normalizeWritten(a) === _n)) { result = { correct: true, feedback: 'Exact !' }; }
+    else { result = await gradeWrittenAnswer(q, studentAnswer); }
   } catch(e){
     // Repli si l'IA est indisponible : comparaison locale tolérante (accents/casse/ponctuation ignorés)
     const normalized = normalizeWritten(studentAnswer);

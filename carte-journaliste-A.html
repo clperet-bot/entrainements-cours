@@ -712,8 +712,13 @@ function handleTranslateAnswer(qi){
 
   const input = document.getElementById('input'+qi);
   const q = QUESTIONS[qi];
-  const raw = input.value.trim().toLowerCase().replace(/[.!?]+$/,'');
-  const correct = raw.length > 0 && (q.answers.includes(raw) || (studentHasAccommodation && matchesWithAccommodation(raw, q.answers)));
+  // Normalisation tolérante : casse, accents, apostrophes courbes, virgules/points ignorés
+  const normAns = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[’‘`´]/g,"'").replace(/\.{2,}|…/g,' ').replace(/[.,;:!?]/g,' ')
+    .replace(/\s*'\s*/g,"'").replace(/\s+/g,' ').trim();
+  const raw = normAns(input.value);
+  const answersN = q.answers.map(normAns);
+  const correct = raw.length > 0 && (answersN.includes(raw) || (studentHasAccommodation && matchesWithAccommodation(raw, answersN)));
 
   answered[qi] = correct;
   if(correct) score++;

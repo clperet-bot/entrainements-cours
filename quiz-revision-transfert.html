@@ -345,8 +345,13 @@ function renderQuestion() {
 }
 
 function normalizeWritten(s){
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.!?]+$/,'').trim();
-}
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[’‘`´]/g,"'")            // apostrophes courbes des claviers de téléphone
+      .replace(/\.{2,}|…/g,' ')          // « ... » ou « … »
+      .replace(/[.,;:!?]/g,' ')          // ponctuation (virgule comprise)
+      .replace(/\s*'\s*/g,"'")          // espaces autour de l'apostrophe
+      .replace(/\s+/g,' ').trim();
+  }
 
 async function gradeWrittenAnswer(q, studentAnswer){
   const gradingPrompt = `Tu es un professeur de français bienveillant pour des élèves de 1ère. Voici une question de quiz et la réponse tapée par l'élève.
@@ -392,7 +397,9 @@ async function handleWrittenAnswer(){
 
   let result;
   try {
-    result = await gradeWrittenAnswer(q, studentAnswer);
+    const _n = normalizeWritten(studentAnswer);
+    if (q.acceptableAnswers.some(a => normalizeWritten(a) === _n)) { result = { correct: true, feedback: 'Exact !' }; }
+    else { result = await gradeWrittenAnswer(q, studentAnswer); }
   } catch(e){
     const normalized = normalizeWritten(studentAnswer);
     const isCorrect = q.acceptableAnswers.some(a => normalizeWritten(a) === normalized);

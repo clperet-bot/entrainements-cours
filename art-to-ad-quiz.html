@@ -367,7 +367,12 @@
 
   // --- Correction souple (IA) pour les réponses tapées (questions 2, 3) ---
   function normalizeWritten(s){
-    return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.!?]+$/,'').trim();
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[’‘`´]/g,"'")            // apostrophes courbes des claviers de téléphone
+      .replace(/\.{2,}|…/g,' ')          // « ... » ou « … »
+      .replace(/[.,;:!?]/g,' ')          // ponctuation (virgule comprise)
+      .replace(/\s*'\s*/g,"'")          // espaces autour de l'apostrophe
+      .replace(/\s+/g,' ').trim();
   }
 
   async function gradeWrittenAnswer(promptText, studentAnswer, acceptableAnswers) {
@@ -401,6 +406,7 @@ Réponds UNIQUEMENT en JSON valide, sans texte avant/après, sans balises markdo
 
   async function checkOneWritten(studentAnswer, acceptableAnswers, promptText) {
     if (!studentAnswer) return false;
+    { const _n = normalizeWritten(studentAnswer); if (acceptableAnswers.some(x => normalizeWritten(x) === _n)) return true; }
     try {
       return await gradeWrittenAnswer(promptText, studentAnswer, acceptableAnswers);
     } catch (e) {

@@ -232,7 +232,12 @@
 
 <script>
   function normalizeWritten(s){
-    return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.!?]+$/,'').trim();
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[’‘`´]/g,"'")            // apostrophes courbes des claviers de téléphone
+      .replace(/\.{2,}|…/g,' ')          // « ... » ou « … »
+      .replace(/[.,;:!?]/g,' ')          // ponctuation (virgule comprise)
+      .replace(/\s*'\s*/g,"'")          // espaces autour de l'apostrophe
+      .replace(/\s+/g,' ').trim();
   }
 
   async function gradeWrittenAnswer(promptText, studentAnswer, acceptableAnswers) {
@@ -259,6 +264,7 @@ Consigne de correction : sois généreux.e. Accepte toute reformulation qui a le
 
   async function checkOneWritten(studentAnswer, acceptable, promptText){
     if(!studentAnswer) return false;
+    { const _n = normalizeWritten(studentAnswer); if (acceptable.some(x => normalizeWritten(x) === _n)) return true; }
     try { return await gradeWrittenAnswer(promptText, studentAnswer, acceptable); }
     catch(e){
       const normalized = normalizeWritten(studentAnswer);

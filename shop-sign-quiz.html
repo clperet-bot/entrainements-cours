@@ -541,8 +541,13 @@ function updateTextPanel(i){
 }
 
 function normalizeWritten(s){
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.!?]+$/,'').trim();
-}
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[’‘`´]/g,"'")            // apostrophes courbes des claviers de téléphone
+      .replace(/\.{2,}|…/g,' ')          // « ... » ou « … »
+      .replace(/[.,;:!?]/g,' ')          // ponctuation (virgule comprise)
+      .replace(/\s*'\s*/g,"'")          // espaces autour de l'apostrophe
+      .replace(/\s+/g,' ').trim();
+  }
 
 async function gradeWrittenAnswer(promptText, studentAnswer, acceptableAnswers){
   const gradingPrompt = `Tu es un professeur bienveillant pour des élèves de 2nde en filière professionnelle (design/enseigne), niveau A1-A2 en anglais. Voici une question de quiz et la réponse tapée par l'élève.
@@ -588,7 +593,9 @@ async function handleTranslateAnswer(qi){
 
   let result;
   try {
-    result = await gradeWrittenAnswer(q.prompt, studentAnswer, q.answers);
+    const _n = normalizeWritten(studentAnswer);
+    if (q.answers.some(a => normalizeWritten(a) === _n)) { result = { correct: true, feedback: 'Exact !' }; }
+    else { result = await gradeWrittenAnswer(q.prompt, studentAnswer, q.answers); }
   } catch(e){
     const normalized = normalizeWritten(studentAnswer);
     const isCorrect = q.answers.some(a => normalizeWritten(a) === normalized);
