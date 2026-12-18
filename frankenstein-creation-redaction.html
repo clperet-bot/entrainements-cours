@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frankenstein — La création — Entraînement rédigé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700;800&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#161210; --panel:#1F1A16; --parch:#E9DFC4; --wine:#6E1F1F; --wine2:#8A2E2E; --gold:#B9974A; --gold2:#D8BE7E; --white:#FBF7EC; --soft:#7A7266; --line:rgba(233,223,196,.14); --green:#4C6B4A; --red:#8A2E2E; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ink);color:var(--parch);font-family:'EB Garamond',serif;font-size:18px;line-height:1.6;}
+  header{padding:44px 20px 32px;text-align:center;background:radial-gradient(ellipse at top,rgba(185,151,74,.10),transparent 60%),var(--panel);border-bottom:1px solid var(--line);}
+  .kicker{font-style:italic;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);margin-bottom:10px;}
+  h1{font-family:'Cormorant Garamond',serif;font-weight:800;font-size:clamp(34px,7vw,54px);margin:0;color:var(--white);}
+  .badge{display:inline-block;margin-top:10px;background:var(--wine);color:var(--white);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;}
+  .sub{color:var(--soft);font-size:15px;max-width:460px;margin:16px auto 0;font-style:italic;}
+  main{max-width:660px;margin:0 auto;padding:30px 18px 80px;}
+  .bar{display:flex;justify-content:space-between;background:var(--panel);border:1px solid var(--line);padding:12px 18px;font-size:14px;margin-bottom:8px;}
+  .bar span:last-child{font-family:'Cormorant Garamond',serif;font-weight:800;color:var(--gold2);font-size:20px;}
+  .prog{height:4px;background:var(--panel);margin-bottom:22px;} .prog i{display:block;height:100%;background:var(--gold);transition:width .3s;}
+  .card{background:transparent;}
+  .extract{border-left:4px solid var(--gold);background:var(--panel);padding:12px 16px;margin:0 0 18px;font-size:16.5px;line-height:1.7;}
+  .extract .cap{display:block;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold2);margin-bottom:4px;}
+  .q{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(20px,4vw,24px);margin:0 0 18px;color:var(--white);}
+  .opt{display:block;width:100%;text-align:left;font:inherit;font-size:16.5px;background:var(--panel);border:1px solid var(--line);color:var(--parch);padding:14px 16px;margin:0 0 10px;cursor:pointer;}
+  .opt:hover:not([disabled]){border-color:var(--gold2);}
+  .opt[disabled]{cursor:default;}
+  .opt.ok{background:rgba(76,107,74,.2);border-color:var(--green);color:#B9D6B4;}
+  .opt.ko{background:rgba(138,46,46,.2);border-color:var(--red);color:#F0B8B8;}
+  .fb{display:none;margin-top:16px;padding:14px 16px;border-left:4px solid var(--gold);background:var(--panel);font-size:16px;}
+  .fb.show{display:block;} .fb b{font-family:'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:4px;}
+  .fb.good b{color:#8FCB86;} .fb.bad b{color:#E08F8F;}
+  .next{display:none;margin-top:20px;float:right;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:15px;letter-spacing:.03em;text-transform:uppercase;background:var(--wine);color:var(--white);border:0;padding:13px 24px;cursor:pointer;}
+  .next.show{display:inline-block;} .next:hover{background:var(--wine2);}
+  .end{text-align:center;} .big{font-family:'Cormorant Garamond',serif;font-weight:800;font-size:70px;color:var(--gold2);line-height:1.1;} .big span{font-size:28px;color:var(--soft);}
+  .rev{text-align:left;margin-top:16px;} .rev li{margin:6px 0;}
+  .again{float:none;margin-top:14px;}
+  footer{text-align:center;color:var(--soft);font-size:13px;padding:16px;}
+
+  details.txt{background:var(--panel);border:1px solid var(--line);padding:10px 16px;margin:0 0 18px;font-size:15.5px;line-height:1.65;}
+  details.txt summary{cursor:pointer;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--gold2);text-transform:uppercase;letter-spacing:.04em;font-size:14px;}
+  details.txt p{margin:10px 0;text-align:justify;}
+  textarea{width:100%;min-height:150px;font:inherit;font-size:17px;line-height:1.6;background:var(--panel);color:var(--parch);border:1px solid var(--line);padding:12px 14px;resize:vertical;}
+  textarea:focus{outline:none;border-color:var(--gold2);}
+  .model{display:none;margin-top:16px;border-left:4px solid var(--green);background:var(--panel);padding:12px 16px;font-size:16.5px;text-align:justify;}
+  .model.show{display:block;} .model b{font-family:'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.03em;color:#8FCB86;display:block;margin-bottom:4px;}
+  .chk{display:none;margin-top:16px;} .chk.show{display:block;}
+  .chk label{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);padding:10px 14px;margin:0 0 8px;cursor:pointer;font-size:16px;}
+  .chk input{margin-top:5px;width:18px;height:18px;accent-color:#B9974A;flex:none;}
+  .btn2{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:15px;letter-spacing:.03em;text-transform:uppercase;background:var(--wine);color:var(--white);border:0;padding:12px 22px;cursor:pointer;margin-top:12px;}
+  .btn2:hover{background:var(--wine2);}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Français 1ère — Parcours d'œuvre</div>
+  <h1>Frankenstein</h1>
+  <span class="badge">Entraînement · La création de la créature</span>
+  <p class="sub">Réponds par écrit avec tes mots, puis compare avec la réponse modèle. Ta note ne compte pas : recommence autant de fois que tu veux.</p>
+</header>
+<main><div id="app"></div></main>
+<footer>Lycée Godefroy de Bouillon</footer>
+<script>
+const TXT=["Ce fut par une sinistre nuit de novembre que je parvins à mettre un terme à mes travaux. Avec une anxiété qui me rapprochait de l'agonie, je rassemblai autour de moi les instruments qui devaient donner la vie et introduire une étincelle d'existence dans cette matière inerte qui gisait à mes pieds. Il était une heure du matin et la pluie frappait lugubrement contre les vitres. Ma bougie allait s'éteindre lorsque tout à coup, au milieu de cette lumière vacillante, je vis s'ouvrir l'œil jaune stupide de la créature. Elle se mit à respirer et des mouvements convulsifs lui agitèrent les membres.", "Comment pourrais-je décrire mon émoi devant un tel prodige ? Comment pourrais-je dépeindre cet être horrible dont la création m'avait coûté tant de peines et tant de soins ? Ses membres étaient proportionnés et les traits que je lui avais choisis avaient quelque beauté. Quelque beauté ! Grand Dieu ! Sa peau jaunâtre, tendue à l'extrême, dissimulait à peine ses muscles et ses artères. Sa longue chevelure était d'un noir brillant et ses dents d'une blancheur de nacre. Mais ces avantages ne formaient qu'un contraste plus monstrueux avec ses yeux stupides […]. Il avait la peau ridée et les lèvres noires et minces.", "J'avais, pendant deux ans, travaillé sans répit pour donner la vie à un corps inanimé. […] Ce but, j'avais cherché à l'atteindre avec une ardeur immodérée – mais maintenant que j'y étais parvenu, la beauté de mon rêve s'évanouissait et j'avais le cœur rempli d'épouvante et de dégoût. Incapable de supporter la vue de l'être que j'avais créé, je sortis de mon laboratoire […].", "[…] j'aperçus le malheureux – le misérable monstre que j'avais créé. Il soulevait le rideau de mon lit […]. Ses mâchoires s'ouvrirent et il fit entendre des sons inarticulés, tout en grimaçant. Une de ses mains était tendue, comme pour me retenir. Je pris la fuite et me précipitai vers les escaliers. […] attentif au moindre bruit, à croire qu'il annonçait chaque fois l'approche du démon à qui j'avais si piteusement donné la vie."];
+const Q=[
+ {
+  "q": "Qui raconte cette scène et à quel moment a-t-elle lieu ? Justifie avec deux citations.",
+  "m": "C'est Victor Frankenstein qui raconte, à la première personne : « je parvins à mettre un terme à mes travaux ». La scène se passe la nuit : « une sinistre nuit de novembre » et « Il était une heure du matin ».",
+  "c": [
+   "Je dis que c'est Victor (le narrateur, « je »)",
+   "Je cite le moment : la nuit de novembre / une heure du matin",
+   "J'ai mis mes citations entre guillemets"
+  ]
+ },
+ {
+  "q": "Que ressent Victor juste avant que la créature ne s'éveille ? Justifie avec une citation.",
+  "m": "Victor ressent de l'angoisse : « Avec une anxiété qui me rapprochait de l'agonie ». Le mot « agonie » montre qu'il est très tendu.",
+  "c": [
+   "Je nomme le sentiment (anxiété, angoisse)",
+   "Je cite le texte entre guillemets",
+   "J'explique avec un mot du texte"
+  ]
+ },
+ {
+  "q": "Relève deux mots ou expressions du champ lexical de la fascination et explique ce qu'ils montrent.",
+  "m": "Les mots « prodige » et « beauté » (ou « donner la vie », « ardeur immodérée ») appartiennent au champ lexical de la fascination. Ils montrent que Victor est émerveillé par sa réussite et qu'il voit son travail comme un exploit extraordinaire.",
+  "c": [
+   "Je cite deux mots ou expressions du texte",
+   "Je dis qu'ils appartiennent au champ lexical de la fascination",
+   "J'explique ce qu'ils montrent sur Victor"
+  ]
+ },
+ {
+  "q": "Quel procédé oppose « la beauté de mon rêve » à « épouvante et dégoût » (3e paragraphe) ? Explique l'effet produit.",
+  "m": "C'est une antithèse : elle oppose deux idées contraires (beauté / épouvante). Elle montre le basculement de Victor : il passe de la fascination à l'horreur. Le lecteur sent le choc de ce retournement.",
+  "c": [
+   "Je nomme l'antithèse",
+   "J'explique que les deux idées s'opposent (rêve / horreur)",
+   "J'explique l'effet : le basculement de Victor"
+  ]
+ },
+ {
+  "q": "Comment Victor décrit-il la créature dans le deuxième paragraphe ? Justifie avec deux citations et explique ce que cela montre.",
+  "m": "Victor décrit un corps à la fois beau et monstrueux : « Ses membres étaient proportionnés » mais « Sa peau jaunâtre […] dissimulait à peine ses muscles et ses artères ». Ce contraste montre que la créature est inquiétante : même ses qualités paraissent monstrueuses à Victor.",
+  "c": [
+   "Je cite deux éléments du portrait",
+   "Je montre le contraste beauté / laideur",
+   "J'explique ce que cela montre (le regard horrifié de Victor)"
+  ]
+ },
+ {
+  "q": "Comment Victor réagit-il en voyant la créature ? Justifie avec une citation.",
+  "m": "Victor la rejette : « Incapable de supporter la vue de l'être que j'avais créé, je sortis de mon laboratoire ». Il fuit ensuite : « Je pris la fuite ». Il l'appelle même « monstre » et « démon ».",
+  "c": [
+   "Je dis que Victor rejette / fuit la créature",
+   "Je cite le texte entre guillemets",
+   "Je peux citer un mot comme « monstre » ou « démon »"
+  ]
+ },
+ {
+  "q": "Comment Mary Shelley montre-t-elle que la création est à la fois fascinante et effrayante ? Rédige un paragraphe avec deux citations.",
+  "m": "Tout d'abord, Mary Shelley met en avant la fascination grâce au champ lexical de la création : « donner la vie », « prodige ». La métaphore « étincelle d'existence » présente Victor comme un savant presque magicien. Cependant, cette fascination est rapidement remplacée par l'horreur. L'antithèse entre « la beauté de mon rêve » et « l'épouvante » montre le basculement, et les mots « monstre » et « démon » insistent sur le rejet. Ainsi, l'autrice montre que Victor ne supporte pas ce qu'il a créé. Le lecteur ressent la peur, mais aussi de la pitié pour la créature abandonnée.",
+  "c": [
+   "Je parle d'abord de la fascination avec une citation",
+   "Je parle ensuite du rejet / de l'horreur avec une citation",
+   "J'utilise des procédés (champ lexical, antithèse, métaphore…)",
+   "Je termine par l'effet sur le lecteur",
+   "Je n'ai pas recopié le texte : j'ai expliqué"
+  ]
+ }
+];
+const app=document.getElementById('app');
+let i=0,score=0,total=0,weak=[];
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function start(){i=0;score=0;total=0;weak=[];show();}
+function show(){
+  const q=Q[i];
+  app.innerHTML=`<div class="bar"><span>Question ${i+1} / ${Q.length}</span><span>Points : ${score}</span></div>
+  <div class="prog"><i style="width:${i/Q.length*100}%"></i></div>
+  <details class="txt"><summary>Relire l'extrait</summary>${TXT.map(p=>'<p>'+esc(p)+'</p>').join('')}</details>
+  <p class="q">${esc(q.q)}</p>
+  <textarea id="ans" placeholder="Écris ta réponse ici…"></textarea>
+  <button class="btn2" id="see">Voir la réponse modèle</button>
+  <div class="model" id="model"><b>Réponse modèle</b>${esc(q.m)}</div>
+  <div class="chk" id="chk"><p><b>Compare avec ta réponse : coche ce que tu as fait.</b></p>${q.c.map((c,k)=>`<label><input type="checkbox" data-k="${k}">${esc(c)}</label>`).join('')}
+  <button class="btn2" id="nx">${i===Q.length-1?'Voir mon résultat':'Question suivante →'}</button></div>`;
+  document.getElementById('see').onclick=()=>{
+    if(!document.getElementById('ans').value.trim()){document.getElementById('ans').focus();return;}
+    document.getElementById('see').style.display='none';
+    document.getElementById('ans').readOnly=true;
+    document.getElementById('model').classList.add('show');
+    document.getElementById('chk').classList.add('show');
+  };
+  document.getElementById('nx').onclick=()=>{
+    const n=document.querySelectorAll('#chk input:checked').length;
+    score+=n;total+=q.c.length;
+    if(n<q.c.length)weak.push(q.q);
+    i++; i<Q.length?show():end();
+  };
+}
+function end(){
+  const r=score/total;
+  const msg=r>=0.85?"Très bien ! Tu sais analyser le texte. Tu es prêt.e pour le contrôle.":r>=0.6?"Bon travail. Relis les réponses modèles des questions ci-dessous et recommence.":"Relis ta fiche et le texte, puis recommence en prenant ton temps.";
+  app.innerHTML=`<div class="card end"><div class="big">${score}<span> / ${total}</span></div><p>${msg}</p>
+  ${weak.length?`<div class="rev"><b>À retravailler :</b><ul>${weak.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:''}
+  <button class="btn2" onclick="start()">Recommencer</button></div>`;
+}
+start();
+</script>
+</body>
+</html>
